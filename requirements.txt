@@ -1,0 +1,5 @@
+# CPU only. Install torch from https://download.pytorch.org/whl/cpu
+torch>=2.5
+transformers>=4.45
+accelerate
+pytest
