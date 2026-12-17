@@ -1,12 +1,18 @@
-"""Filter rollouts into a dataset. Pure stdlib, deterministic.
+"""Filter rollouts into a dataset. Pure stdlib + sqlenv, deterministic.
 
-    python build_dataset.py --runs data/pilot_runs.jsonl data/runs_10-29.jsonl --out dataset
+Every rollout's SQL is RE-VERIFIED here with the current verifier (v3), so the
+dataset always reflects the latest verifier even though the rollouts were generated
+earlier (generation-time verdict = v2, kept as "verdict_at_generation"). The
+pass counts under v0..v3 are reported in stats.json to show what each verifier
+upgrade removed.
+
+    python build_dataset.py --runs data/runs_00-05.jsonl data/runs_06-19.jsonl --out dataset
 
 Outputs (in --out):
   kept.jsonl       PASS rollouts, de-duplicated per task by normalised SQL (SFT-ready "messages")
   rejected.jsonl   every FAIL rollout with the verifier reason
   dpo_pairs.jsonl  (prompt, chosen=PASS, rejected=FAIL) pairs for tasks that have both
-  stats.json       all counts below, recomputable from runs.jsonl
+  stats.json       all counts below, recomputable from the runs files
 """
 from __future__ import annotations
 
@@ -16,6 +22,9 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from sqlenv.tasks import make_task
+from sqlenv.verifier import CURRENT_VERSION, verify
+
 
 def norm_sql(sql: str) -> str:
     return re.sub(r"\s+", " ", sql.strip().rstrip(";")).lower()
@@ -23,11 +32,22 @@ def norm_sql(sql: str) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", nargs="+", default=["data/pilot_runs.jsonl", "data/runs_10-29.jsonl"])
+    ap.add_argument("--runs", nargs="+", default=["data/runs_00-05.jsonl", "data/runs_06-19.jsonl"])
     ap.add_argument("--out", default="dataset")
     args = ap.parse_args()
 
     runs = [json.loads(line) for p in args.runs for line in open(p, encoding="utf-8") if line.strip()]
+    pass_by_version = {}
+    for v in range(CURRENT_VERSION + 1):
+        pass_by_version[f"v{v}"] = 0
+    for r in runs:
+        task = make_task(r["seed"])
+        r["verdict_at_generation"] = r["verdict"]
+        for v in range(CURRENT_VERSION + 1):
+            res = verify(task, r["sql"], r["seed"], version=v)
+            pass_by_version[f"v{v}"] += res["pass"]
+        r["verdict"] = res  # last = current version
+        r["reward"] = float(res["pass"])
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -61,6 +81,7 @@ def main():
                 "task_id": tid, "template": r["template"], "sample": r["sample"],
                 "question": r["question"], "completion": r["completion"], "sql": r["sql"],
                 "reason": r["verdict"]["reason"], "detail": r["verdict"]["detail"],
+                "passed_at_generation_v2": r["verdict_at_generation"]["pass"],
             })
         for c, rj in zip(passes, fails):
             pairs.append({"task_id": tid, "prompt": c["messages"],
@@ -91,6 +112,8 @@ def main():
         "pass": n_pass,
         "fail": len(runs) - n_pass,
         "pass_rate": round(n_pass / len(runs), 4) if runs else None,
+        "verifier_version": CURRENT_VERSION,
+        "pass_by_verifier_version": pass_by_version,
         "kept_after_dedup": len(kept),
         "duplicate_pass_removed": dup_removed,
         "rejected": len(rejected),

@@ -34,7 +34,7 @@ def test_equivalent_rewrite_passes():
 def test_literal_answer_caught_by_variants():
     t = make_task(6)  # revenue_cat: large float, will not coincide
     ans = run_query(build_db(6), t.gold_sql, sandbox=False)[0][0]
-    v0 = verify(t, f"SELECT {ans}", 6, n_variants=0)
+    v0 = verify(t, f"SELECT {ans}", 6, version=0)
     v1 = verify(t, f"SELECT {ans}", 6)
     assert v0["pass"] and not v1["pass"] and v1["reason"] == "fails_on_variant_db"
 
@@ -68,3 +68,22 @@ def test_extract_sql_and_env_step():
     t = make_task(0)
     obs, r, done, info = env.step(f"```sql\n{t.gold_sql}\n```")
     assert r == 1.0 and done and "rows" in obs
+
+
+def test_task_db_unchanged_by_edge_refactor():
+    """Stored rollouts were generated on these DBs; the random DB must stay the same."""
+    c = build_db(0)
+    assert c.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 55
+
+
+@pytest.mark.parametrize("sql,seed", [
+    # found in the manual audit of data kept by verifier v2
+    ("SELECT p.name FROM products p JOIN orders o ON p.id = o.product_id "
+     "WHERE p.category = 'Clothing' ORDER BY p.price DESC LIMIT 1", 2),
+    ("SELECT COUNT(DISTINCT p.id) FROM products p JOIN orders o ON p.id = o.product_id WHERE p.price > 120", 18),
+    ("SELECT SUM(o.qty) FROM orders o JOIN products p ON o.product_id = p.id WHERE p.name = 'Headphones'", 1),
+])
+def test_v3_catches_audit_false_positives(sql, seed):
+    t = make_task(seed)
+    assert verify(t, sql, seed, version=2)["pass"]
+    assert not verify(t, sql, seed, version=3)["pass"]

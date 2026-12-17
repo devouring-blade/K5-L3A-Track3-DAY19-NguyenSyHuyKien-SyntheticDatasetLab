@@ -1,0 +1,17 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   5%|5         | 15/290 [00:00<00:02, 104.34it/s]Loading weights:   9%|8         | 26/290 [00:00<00:03, 70.49it/s] Loading weights:  12%|#1        | 34/290 [00:00<00:03, 65.40it/s]Loading weights:  16%|#6        | 47/290 [00:00<00:03, 77.70it/s]Loading weights:  20%|#9        | 57/290 [00:00<00:03, 74.14it/s]Loading weights:  22%|##2       | 65/290 [00:00<00:03, 65.23it/s]Loading weights:  27%|##6       | 78/290 [00:01<00:02, 70.82it/s]Loading weights:  30%|###       | 87/290 [00:01<00:02, 72.78it/s]Loading weights:  35%|###4      | 101/290 [00:01<00:02, 71.27it/s]Loading weights:  40%|####      | 117/290 [00:01<00:02, 78.74it/s]Loading weights:  43%|####3     | 125/290 [00:01<00:02, 73.65it/s]Loading weights:  46%|####5     | 133/290 [00:01<00:02, 63.29it/s]Loading weights:  49%|####9     | 143/290 [00:02<00:02, 63.71it/s]Loading weights:  52%|#####1    | 150/290 [00:02<00:02, 46.86it/s]Loading weights:  56%|#####5    | 162/290 [00:02<00:02, 54.38it/s]Loading weights:  58%|#####7    | 168/290 [00:02<00:02, 55.28it/s]Loading weights:  60%|######    | 174/290 [00:03<00:03, 31.20it/s]Loading weights:  66%|######5   | 190/290 [00:03<00:02, 44.28it/s]Loading weights:  68%|######7   | 196/290 [00:03<00:02, 46.27it/s]Loading weights:  71%|#######1  | 207/290 [00:03<00:01, 52.69it/s]Loading weights:  74%|#######4  | 215/290 [00:03<00:01, 53.39it/s]Loading weights:  78%|#######7  | 225/290 [00:03<00:01, 53.85it/s]Loading weights:  82%|########1 | 237/290 [00:03<00:00, 59.60it/s]Loading weights:  87%|########6 | 251/290 [00:04<00:00, 71.58it/s]Loading weights:  90%|######### | 261/290 [00:04<00:00, 65.62it/s]Loading weights:  92%|#########2| 268/290 [00:04<00:00, 36.03it/s]Loading weights: 100%|##########| 290/290 [00:04<00:00, 59.99it/s]
+[   249s] t006_revenue_cat: 1/4 PASS
+[   334s] t007_top_customer: 0/4 PASS
+[   377s] t008_count_price_above: 0/4 PASS
+[   436s] t009_distinct_buyers_cat: 1/4 PASS
+[   500s] t010_count_city: 0/4 PASS
+[   547s] t011_qty_product: 0/4 PASS
+[   627s] t012_max_price_cat: 1/4 PASS
+[   674s] t013_avg_price_cat: 0/4 PASS
+[   784s] t014_orders_month: 0/4 PASS
+[   856s] t015_buyers_city_sorted: 2/4 PASS
+[   907s] t016_revenue_cat: 2/4 PASS
+[   982s] t017_top_customer: 1/4 PASS
+[  1017s] t018_count_price_above: 2/4 PASS
+[  1047s] t019_distinct_buyers_cat: 1/4 PASS
+wrote 56 rollouts to data/runs_06-19.jsonl in 1047s

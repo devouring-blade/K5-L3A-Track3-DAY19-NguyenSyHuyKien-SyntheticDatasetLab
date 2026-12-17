@@ -35,10 +35,16 @@ CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERE
 EDGE_PRICES = [50.0, 80.0, 100.0, 120.0, 150.0]  # = thresholds used by count_price_above
 
 
-def build_db(seed: int, edge: bool = False) -> sqlite3.Connection:
-    """edge=True builds an adversarial variant: some prices sit exactly on the
-    thresholds used in questions (catches > vs >=) and the last product is never
-    sold (catches SUM -> NULL instead of 0)."""
+def build_db(seed: int, edge: str | None = None) -> sqlite3.Connection:
+    """edge selects an adversarial variant (None = normal random DB):
+      "thresholds"     some prices sit exactly on question thresholds (> vs >=),
+                       and the last product is never sold
+      "one_order_each" every customer has exactly one order; the most expensive
+                       product of each category is never sold (catches JOIN orders
+                       that silently drops unsold products, HAVING COUNT > 1)
+      "few_sold"       only the cheapest product of each category is ever sold
+                       (catches SUM without COALESCE, counting via JOIN orders)
+    """
     rng = random.Random(seed)
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA)
@@ -51,7 +57,7 @@ def build_db(seed: int, edge: bool = False) -> sqlite3.Connection:
 
     # products: fixed names, prices unique per seed (no ties on max/min)
     n_prod = sum(len(v) for v in PRODUCTS.values())
-    if edge:
+    if edge == "thresholds":
         pool = [p for p in range(50, 2000) if p / 10 not in EDGE_PRICES]
         prices = [int(p * 10) for p in EDGE_PRICES] + rng.sample(pool, n_prod - len(EDGE_PRICES))
         rng.shuffle(prices)
@@ -64,12 +70,25 @@ def build_db(seed: int, edge: bool = False) -> sqlite3.Connection:
             conn.execute("INSERT INTO products VALUES (?,?,?,?)",
                          (pid, pname, cat, prices[pid - 1] / 10))  # e.g. 123.4
 
-    # orders: 30..60 orders during 2024
-    n_ord = rng.randint(30, 60)
+    # which products may appear in orders
+    rows = conn.execute("SELECT id, category, price FROM products").fetchall()
+    sellable = [r[0] for r in rows]
+    if edge == "thresholds":
+        sellable = sellable[:-1]
+    elif edge == "one_order_each":
+        top = {c: max((r for r in rows if r[1] == c), key=lambda r: r[2])[0] for c in CATEGORIES}
+        sellable = [i for i in sellable if i not in top.values()]
+    elif edge == "few_sold":
+        sellable = [min((r for r in rows if r[1] == c), key=lambda r: r[2])[0] for c in CATEGORIES]
+
+    # orders during 2024: 30..60 random ones (RNG call order kept identical to the
+    # original generator for edge=None, so the task DBs never changed)
+    n_ord = n_cust if edge == "one_order_each" else rng.randint(30, 60)
     for oid in range(1, n_ord + 1):
         m, d = rng.randint(1, 12), rng.randint(1, 28)
+        cid = oid if edge == "one_order_each" else rng.randint(1, n_cust)
+        prod = rng.randint(1, pid) if edge is None else rng.choice(sellable)
         conn.execute("INSERT INTO orders VALUES (?,?,?,?,?)",
-                     (oid, rng.randint(1, n_cust), rng.randint(1, pid - 1 if edge else pid), rng.randint(1, 5),
-                      f"2024-{m:02d}-{d:02d}"))
+                     (oid, cid, prod, rng.randint(1, 5), f"2024-{m:02d}-{d:02d}"))
     conn.commit()
     return conn

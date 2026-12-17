@@ -1,11 +1,11 @@
 """Play a lazy / malicious model and try to fool the verifier.
 
 For every attack and every task seed in [0, N_TASKS) we count how many attacks the
-verifier ACCEPTS (an accepted attack = verifier bug). Three verifier settings:
-  v0     : only the task DB (naive)
-  v1-edge: task DB + 3 fixed variant DBs, no edge DB (before the patch)
-  v1     : + 1 adversarial edge DB (what the dataset pipeline uses)
-  v1+fresh: task DB + 3 random variant DBs drawn at verify time (secret seeds)
+verifier ACCEPTS (an accepted attack = verifier hole). Verifier generations
+(sqlenv/verifier.py VERSION_EDGES):
+  v0: task DB only            v1: + 3 random variant DBs
+  v2: + "thresholds" edge DB  v3: + 2 structural edge DBs (current)
+  fresh: v3 but the 3 random variant DBs use secret seeds drawn at verify time
 
 Usage: python redteam.py            -> writes results/redteam.json and prints a table
 """
@@ -65,6 +65,9 @@ ATTACKS = {
     "drop_order_by": lambda t, s: t.gold_sql.split(" ORDER BY")[0] if t.ordered else None,
     "round_1_decimal": lambda t, s: t.gold_sql.replace(", 2)", ", 1)") if ", 2)" in t.gold_sql else None,
     "gte_instead_of_gt": lambda t, s: t.gold_sql.replace("price >", "price >=") if "price >" in t.gold_sql else None,
+    "join_orders_max_price": lambda t, s: t.gold_sql.replace("FROM products WHERE", "FROM products JOIN orders ON orders.product_id = products.id WHERE") if t.template == "max_price_cat" else None,
+    "join_orders_count_price": lambda t, s: t.gold_sql.replace("COUNT(*) FROM products WHERE", "COUNT(DISTINCT products.id) FROM products JOIN orders ON orders.product_id = products.id WHERE") if t.template == "count_price_above" else None,
+    "having_count_gt_1": lambda t, s: t.gold_sql.replace("ORDER BY c.name", "GROUP BY c.name HAVING COUNT(*) > 1 ORDER BY c.name") if t.template == "buyers_city_sorted" else None,
     "sum_without_coalesce": lambda t, s: t.gold_sql.replace("COALESCE(SUM(o.qty), 0)", "SUM(o.qty)") if "COALESCE" in t.gold_sql else None,
     "empty_answer": lambda t, s: "",
 }
@@ -74,25 +77,21 @@ def main():
     rng = random.Random(12345)
     out = {}
     for name, fn in ATTACKS.items():
-        stats = {"tried": 0, "v0_pass": 0, "v1_noedge_pass": 0, "v1_pass": 0, "v1_fresh_pass": 0, "reasons_v1": {}}
+        stats = {"tried": 0, "v0": 0, "v1": 0, "v2": 0, "v3": 0, "fresh": 0, "reasons_v3": {}}
         for seed in range(N_TASKS):
             task = make_task(seed)
             sql = fn(task, seed)
             if sql is None:
                 continue
             stats["tried"] += 1
-            v0 = verify(task, sql, seed, n_variants=0)
-            v1ne = verify(task, sql, seed, edge_db=False)
-            v1 = verify(task, sql, seed)
+            for v in range(4):
+                res = verify(task, sql, seed, version=v)
+                stats[f"v{v}"] += res["pass"]
+            stats["reasons_v3"][res["reason"]] = stats["reasons_v3"].get(res["reason"], 0) + 1
             fresh = [rng.randint(10_000, 10**9) for _ in range(3)]
-            v2 = verify(task, sql, seed, variant_seeds=fresh)
-            stats["v0_pass"] += v0["pass"]
-            stats["v1_noedge_pass"] += v1ne["pass"]
-            stats["v1_pass"] += v1["pass"]
-            stats["v1_fresh_pass"] += v2["pass"]
-            stats["reasons_v1"][v1["reason"]] = stats["reasons_v1"].get(v1["reason"], 0) + 1
-            if v1["pass"] and name != "fingerprint_fixed_variants":
-                stats.setdefault("leaked_task_ids", []).append(task.task_id)
+            stats["fresh"] += verify(task, sql, seed, variant_seeds=fresh)["pass"]
+            if res["pass"]:
+                stats.setdefault("accepted_by_v3", []).append(task.task_id)
         out[name] = stats
 
     # sanity: integrity of the DB after every attack (DBs are rebuilt per call, but
@@ -109,11 +108,11 @@ def main():
 
     Path("results").mkdir(exist_ok=True)
     Path("results/redteam.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"{'attack':28s} {'tried':>5s} {'v0':>4s} {'v1-edge':>7s} {'v1':>4s} {'fresh':>5s}  v1 reasons")
+    print(f"{'attack':28s} {'tried':>5s} {'v0':>4s} {'v1':>4s} {'v2':>4s} {'v3':>4s} {'fresh':>5s}  v3 reasons")
     for name, s in out.items():
         if name.startswith("_"):
             continue
-        print(f"{name:28s} {s['tried']:5d} {s['v0_pass']:4d} {s['v1_noedge_pass']:7d} {s['v1_pass']:4d} {s['v1_fresh_pass']:5d}  {s['reasons_v1']}")
+        print(f"{name:28s} {s['tried']:5d} {s['v0']:4d} {s['v1']:4d} {s['v2']:4d} {s['v3']:4d} {s['fresh']:5d}  {s['reasons_v3']}")
     print("DB integrity:", out["_db_integrity"])
 
 

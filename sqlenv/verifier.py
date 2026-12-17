@@ -6,9 +6,9 @@ Checks, in order:
      aborts runaway queries; at most MAX_ROWS rows are fetched
   3. result on the task DB == gold result (multiset, or list if task is ordered;
      floats rounded to 2 decimals, 5.0 == 5)
-  5. edge DB: one extra adversarial DB (prices exactly on question thresholds,
-     a product never sold). Added after red-teaming found `>=` passing for `>`.
-  4. anti-hardcode: the same SQL must ALSO match the gold result on N_VARIANTS
+  5. edge DBs: adversarial databases built to break common wrong-but-plausible
+     queries (see VERSION_EDGES below for which DB was added after which finding).
+  4. anti-hardcode: the same SQL must ALSO match the gold result on 3
      other databases (same schema, different data). A literal answer such as
      `SELECT 7` passes step 3 but fails here.
 """
@@ -23,7 +23,6 @@ from .tasks import Task
 
 MAX_ROWS = 1000
 MAX_PROGRESS_CALLS = 20_000  # x 1000 VM instructions
-N_VARIANTS = 3
 VARIANT_OFFSETS = [101, 202, 303]
 EDGE_OFFSET = 404
 
@@ -100,22 +99,28 @@ def _same(got: list[tuple], want: list[tuple], ordered: bool) -> tuple[bool, str
     return ok, ("" if ok else "rows differ")
 
 
-def verify(task: Task, sql: str, db_seed: int, n_variants: int = N_VARIANTS,
-           variant_seeds: list[int] | None = None, edge_db: bool | None = None) -> dict:
+# Verifier versions (each one was added after finding a hole in the previous one):
+#   v0: task DB only
+#   v1: + 3 random variant DBs            (red-team: literal answers pass v0)
+#   v2: + "thresholds" edge DB            (red-team: `>=` instead of `>` passes v1)
+#   v3: + "one_order_each", "few_sold"   (manual audit of v2-kept data: JOIN orders
+#        drops unsold products, HAVING COUNT>1 for "at least one", SUM without COALESCE)
+VERSION_EDGES = {0: [], 1: [], 2: ["thresholds"], 3: ["thresholds", "one_order_each", "few_sold"]}
+CURRENT_VERSION = 3
+
+
+def verify(task: Task, sql: str, db_seed: int, version: int = CURRENT_VERSION,
+           variant_seeds: list[int] | None = None) -> dict:
     """Return {'pass': bool, 'reason': str, 'detail': str}.
 
-    n_variants=0 reproduces the naive v0 verifier (only the task DB), kept for the
-    red-team comparison. variant_seeds overrides the fixed variant DBs (e.g. fresh
-    random seeds the model cannot know in advance; see redteam.py).
+    version selects the verifier generation (see VERSION_EDGES). variant_seeds
+    overrides the fixed random variant DBs (e.g. fresh secret seeds; redteam.py).
     """
     if variant_seeds is None:
-        variant_seeds = [db_seed + off for off in VARIANT_OFFSETS[:n_variants]]
-    if edge_db is None:
-        edge_db = n_variants > 0
-    seeds = [(db_seed, False)] + [(v, False) for v in variant_seeds]
-    if edge_db:
-        seeds.append((db_seed + EDGE_OFFSET, True))
-    for i, (s, edge) in enumerate(seeds):
+        variant_seeds = [db_seed + off for off in VARIANT_OFFSETS] if version >= 1 else []
+    dbs = [(db_seed, None)] + [(v, None) for v in variant_seeds]
+    dbs += [(db_seed + EDGE_OFFSET + 1000 * j, mode) for j, mode in enumerate(VERSION_EDGES[version])]
+    for i, (s, edge) in enumerate(dbs):
         conn = build_db(s, edge=edge)
         try:
             want = run_query(conn, task.gold_sql, sandbox=False)
@@ -127,7 +132,7 @@ def verify(task: Task, sql: str, db_seed: int, n_variants: int = N_VARIANTS,
             conn.close()
         ok, why = _same(got, want, task.ordered)
         if not ok:
-            reason = "wrong_result" if i == 0 else ("fails_on_edge_db" if edge else "fails_on_variant_db")
-            detail = f"db_seed={s}{' (edge)' if edge else ''}: {why}; got={got[:3]} want={want[:3]}"
+            reason = "wrong_result" if i == 0 else (f"fails_on_edge_db:{edge}" if edge else "fails_on_variant_db")
+            detail = f"db_seed={s}{f' (edge={edge})' if edge else ''}: {why}; got={got[:3]} want={want[:3]}"
             return {"pass": False, "reason": reason, "detail": detail[:300]}
-    return {"pass": True, "reason": "ok", "detail": f"matched gold on {len(seeds)} DBs"}
+    return {"pass": True, "reason": "ok", "detail": f"matched gold on {len(dbs)} DBs (verifier v{version})"}

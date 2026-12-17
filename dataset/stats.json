@@ -1,0 +1,71 @@
+{
+  "model": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "max_new_tokens": 200,
+    "torch_seed": 19
+  },
+  "rollouts_total": 80,
+  "tasks": 20,
+  "rollouts_per_task": {
+    "4": 20
+  },
+  "pass": 6,
+  "fail": 74,
+  "pass_rate": 0.075,
+  "verifier_version": 3,
+  "pass_by_verifier_version": {
+    "v0": 19,
+    "v1": 15,
+    "v2": 15,
+    "v3": 6
+  },
+  "kept_after_dedup": 6,
+  "duplicate_pass_removed": 0,
+  "rejected": 74,
+  "dpo_pairs": 6,
+  "tasks_all_pass": 0,
+  "tasks_all_fail": 15,
+  "tasks_mixed": 5,
+  "fail_reasons": {
+    "wrong_result": 33,
+    "sql_error": 28,
+    "fails_on_edge_db:one_order_each": 9,
+    "fails_on_variant_db": 4
+  },
+  "pass_rate_by_template": {
+    "avg_price_cat": "0/8",
+    "buyers_city_sorted": "0/8",
+    "count_city": "0/8",
+    "count_price_above": "0/8",
+    "distinct_buyers_cat": "2/8",
+    "max_price_cat": "0/8",
+    "orders_month": "0/8",
+    "qty_product": "0/8",
+    "revenue_cat": "3/8",
+    "top_customer": "1/8"
+  },
+  "pass_per_task": {
+    "t000_count_city": 0,
+    "t001_qty_product": 0,
+    "t002_max_price_cat": 0,
+    "t003_avg_price_cat": 0,
+    "t004_orders_month": 0,
+    "t005_buyers_city_sorted": 0,
+    "t006_revenue_cat": 1,
+    "t007_top_customer": 0,
+    "t008_count_price_above": 0,
+    "t009_distinct_buyers_cat": 1,
+    "t010_count_city": 0,
+    "t011_qty_product": 0,
+    "t012_max_price_cat": 0,
+    "t013_avg_price_cat": 0,
+    "t014_orders_month": 0,
+    "t015_buyers_city_sorted": 0,
+    "t016_revenue_cat": 2,
+    "t017_top_customer": 1,
+    "t018_count_price_above": 0,
+    "t019_distinct_buyers_cat": 1
+  }
+}

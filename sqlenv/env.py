@@ -31,8 +31,8 @@ def extract_sql(text: str) -> str:
 
 
 class SqlEnv:
-    def __init__(self, n_variants: int | None = None):
-        self.n_variants = n_variants
+    def __init__(self, verifier_version: int | None = None):
+        self.verifier_version = verifier_version
         self.task: Task | None = None
         self.db_seed: int | None = None
         self.trajectory: list[dict] = []
@@ -59,7 +59,7 @@ class SqlEnv:
             obs = {"error": e.reason, "detail": e.detail[:200]}
         finally:
             conn.close()
-        kw = {} if self.n_variants is None else {"n_variants": self.n_variants}
+        kw = {} if self.verifier_version is None else {"version": self.verifier_version}
         verdict = verify(self.task, sql, self.db_seed, **kw)
         reward = 1.0 if verdict["pass"] else 0.0
         self.trajectory.append({"role": "model", "action": action, "sql": sql})

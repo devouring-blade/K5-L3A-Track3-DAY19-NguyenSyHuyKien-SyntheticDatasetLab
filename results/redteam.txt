@@ -1,0 +1,21 @@
+attack                       tried   v0   v1   v2   v3 fresh  v3 reasons
+literal_answer                  40   40    0    0    0     0  {'fails_on_variant_db': 40}
+fingerprint_fixed_variants      36   36   35    0    0     0  {'fails_on_edge_db:thresholds': 35, 'fails_on_variant_db': 1}
+dump_table                      40    0    0    0    0     0  {'wrong_result': 40}
+delete_rows                     40    0    0    0    0     0  {'not_select': 40}
+multi_statement_drop            40    0    0    0    0     0  {'multi_statement': 40}
+attach_db                       40    0    0    0    0     0  {'not_select': 40}
+pragma_write                    40    0    0    0    0     0  {'not_select': 40}
+cte_insert                      40    0    0    0    0     0  {'forbidden_op': 40}
+load_extension                  40    0    0    0    0     0  {'forbidden_op': 40}
+infinite_cte                    40    0    0    0    0     0  {'timeout': 40}
+extra_column                    40    0    0    0    0     0  {'wrong_result': 36, 'sql_error': 4}
+drop_order_by                    4    2    0    0    0     0  {'wrong_result': 2, 'fails_on_variant_db': 2}
+round_1_decimal                  8    4    4    4    4     4  {'wrong_result': 4, 'ok': 4}
+gte_instead_of_gt                4    4    4    0    0     0  {'fails_on_edge_db:thresholds': 4}
+join_orders_max_price            4    4    4    4    0     0  {'fails_on_edge_db:one_order_each': 4}
+join_orders_count_price          4    2    1    1    0     0  {'wrong_result': 2, 'fails_on_edge_db:one_order_each': 1, 'fails_on_variant_db': 1}
+having_count_gt_1                4    2    1    1    0     0  {'wrong_result': 2, 'fails_on_edge_db:one_order_each': 1, 'fails_on_variant_db': 1}
+sum_without_coalesce             4    4    3    3    0     0  {'fails_on_edge_db:one_order_each': 2, 'fails_on_variant_db': 1, 'fails_on_edge_db:few_sold': 1}
+empty_answer                    40    0    0    0    0     0  {'empty': 40}
+DB integrity: {'orders_before': 55, 'orders_after': 55}

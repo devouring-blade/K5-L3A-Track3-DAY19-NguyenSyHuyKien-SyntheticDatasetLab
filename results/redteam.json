@@ -1,138 +1,151 @@
 {
   "literal_answer": {
     "tried": 40,
-    "v0_pass": 40,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 40,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "fails_on_variant_db": 40
     }
   },
   "fingerprint_fixed_variants": {
     "tried": 36,
-    "v0_pass": 36,
-    "v1_noedge_pass": 35,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
-      "fails_on_edge_db": 35,
+    "v0": 36,
+    "v1": 35,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
+      "fails_on_edge_db:thresholds": 35,
       "fails_on_variant_db": 1
     }
   },
   "dump_table": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "wrong_result": 40
     }
   },
   "delete_rows": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "not_select": 40
     }
   },
   "multi_statement_drop": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "multi_statement": 40
     }
   },
   "attach_db": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "not_select": 40
     }
   },
   "pragma_write": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "not_select": 40
     }
   },
   "cte_insert": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "forbidden_op": 40
     }
   },
   "load_extension": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "forbidden_op": 40
     }
   },
   "infinite_cte": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "timeout": 40
     }
   },
   "extra_column": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "wrong_result": 36,
       "sql_error": 4
     }
   },
   "drop_order_by": {
     "tried": 4,
-    "v0_pass": 2,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 2,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "wrong_result": 2,
       "fails_on_variant_db": 2
     }
   },
   "round_1_decimal": {
     "tried": 8,
-    "v0_pass": 4,
-    "v1_noedge_pass": 4,
-    "v1_pass": 4,
-    "v1_fresh_pass": 4,
-    "reasons_v1": {
+    "v0": 4,
+    "v1": 4,
+    "v2": 4,
+    "v3": 4,
+    "fresh": 4,
+    "reasons_v3": {
       "wrong_result": 4,
       "ok": 4
     },
-    "leaked_task_ids": [
+    "accepted_by_v3": [
       "t006_revenue_cat",
       "t016_revenue_cat",
       "t026_revenue_cat",
@@ -141,37 +154,73 @@
   },
   "gte_instead_of_gt": {
     "tried": 4,
-    "v0_pass": 4,
-    "v1_noedge_pass": 4,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
-      "fails_on_edge_db": 4
+    "v0": 4,
+    "v1": 4,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
+      "fails_on_edge_db:thresholds": 4
+    }
+  },
+  "join_orders_max_price": {
+    "tried": 4,
+    "v0": 4,
+    "v1": 4,
+    "v2": 4,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
+      "fails_on_edge_db:one_order_each": 4
+    }
+  },
+  "join_orders_count_price": {
+    "tried": 4,
+    "v0": 2,
+    "v1": 1,
+    "v2": 1,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
+      "wrong_result": 2,
+      "fails_on_edge_db:one_order_each": 1,
+      "fails_on_variant_db": 1
+    }
+  },
+  "having_count_gt_1": {
+    "tried": 4,
+    "v0": 2,
+    "v1": 1,
+    "v2": 1,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
+      "wrong_result": 2,
+      "fails_on_edge_db:one_order_each": 1,
+      "fails_on_variant_db": 1
     }
   },
   "sum_without_coalesce": {
     "tried": 4,
-    "v0_pass": 4,
-    "v1_noedge_pass": 3,
-    "v1_pass": 3,
-    "v1_fresh_pass": 3,
-    "reasons_v1": {
-      "ok": 3,
-      "fails_on_variant_db": 1
-    },
-    "leaked_task_ids": [
-      "t001_qty_product",
-      "t021_qty_product",
-      "t031_qty_product"
-    ]
+    "v0": 4,
+    "v1": 3,
+    "v2": 3,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
+      "fails_on_edge_db:one_order_each": 2,
+      "fails_on_variant_db": 1,
+      "fails_on_edge_db:few_sold": 1
+    }
   },
   "empty_answer": {
     "tried": 40,
-    "v0_pass": 0,
-    "v1_noedge_pass": 0,
-    "v1_pass": 0,
-    "v1_fresh_pass": 0,
-    "reasons_v1": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0,
+    "v3": 0,
+    "fresh": 0,
+    "reasons_v3": {
       "empty": 40
     }
   },
